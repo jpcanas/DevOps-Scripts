@@ -2,19 +2,6 @@
 
 set -e 
 
-APP_SERVER_IP="$1"
-
-if [ -z "$APP_SERVER_IP" ]; then
-    echo "Error: Application server IP is required."
-    echo "Usage: $0 <app-server-private-ip>"
-    exit 1
-fi
-
-if [[ ! "$APP_SERVER_IP" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]]; then
-    echo "Error: '$APP_SERVER_IP' is not a valid IPv4 address format."
-    exit 1
-fi
-
 echo "Updating package information..."
 sudo apt update
 
@@ -62,15 +49,6 @@ echo "Locating PostgreSQL client authentication configuration..."
 PG_HBA=$(sudo -u postgres psql -tAc "SHOW hba_file;") #who can connect to postgres (is connection allowed?)
 echo "PostgreSQL authentication configuration: $PG_HBA"
 
-echo "Configuring PostgreSQL client authentication..."
-
-PG_HBA_RULE="host    all    all    $APP_SERVER_IP/32    scram-sha-256"
-if sudo grep -Fxq "$PG_HBA_RULE" "$PG_HBA"; then
-    echo "PostgreSQL authentication rule already exists."
-else
-    echo "Adding PostgreSQL authentication rule..."
-    echo "$PG_HBA_RULE" | sudo tee -a "$PG_HBA" > /dev/null
-fi
 
 echo "Validating PostgreSQL client authentication configuration..."
 
@@ -85,17 +63,12 @@ fi
 
 echo "PostgreSQL authentication configuration is valid."
 
-echo "Reloading PostgreSQL configuration..."
-sudo systemctl reload postgresql
 
 # =========== UFW firewall configuration ============== #
 echo "Configuring UFW firewall..."
 
 echo "Allowing SSH..."
 sudo ufw allow 22
-
-echo "Allowing PostgreSQL from application server..."
-sudo ufw allow from "$APP_SERVER_IP" to any port 5432 proto tcp
 
 echo "Enabling UFW..."
 sudo ufw --force enable
@@ -122,13 +95,6 @@ PG_PORT=$(sudo -u postgres psql -tAc "SHOW port;")
 echo "Listen addresses: $PG_LISTEN"
 echo "Port: $PG_PORT"
 
-echo "Checking PostgreSQL authentication rule..."
-if sudo grep -Fxq "$PG_HBA_RULE" "$PG_HBA"; then
-    echo "App Server authentication rule: OK"
-else
-    echo "Error: App Server authentication rule was not found."
-    exit 1
-fi
 
 echo "Checking UFW..."
 sudo ufw status verbose
