@@ -22,10 +22,11 @@ set -euo pipefail
 #   DB_PORT
 #   STORAGE_FOLDER    folder of this environment in the S3 bucket
 #
-# It asks for these, so they are not kept in the command history:
+# It asks for these, so they are not kept in the command history
+# (unless setup-app-server.sh already asked for them):
 #
-#   - password of DB_USER
-#   - Resend API key
+#   DB_PASSWORD    password of DB_USER
+#   RESEND_KEY     API key of Resend
 #
 # Example:
 #
@@ -89,15 +90,19 @@ fail() {
 # Ask for the secrets (hidden while typed or pasted)
 # ------------------------------------------------------------
 
-read -rsp "Password of $DB_USER: " DB_PASSWORD
-echo ""
+if [[ -z "${DB_PASSWORD:-}" ]]; then
+    read -rsp "Password of $DB_USER: " DB_PASSWORD
+    echo ""
+fi
 
 # Other characters could break the connection string
 [[ "$DB_PASSWORD" =~ ^[a-zA-Z0-9]+$ ]] \
     || fail "The password must have letters and numbers only."
 
-read -rsp "Resend API key: " RESEND_KEY
-echo ""
+if [[ -z "${RESEND_KEY:-}" ]]; then
+    read -rsp "Resend API key: " RESEND_KEY
+    echo ""
+fi
 
 [[ "$RESEND_KEY" =~ ^re_[a-zA-Z0-9_]+$ ]] \
     || fail "The Resend API key must start with 're_'."
