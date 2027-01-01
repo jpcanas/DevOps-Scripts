@@ -1,0 +1,16 @@
+[Unit]
+Description=MaesTrack
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=maestrack
+WorkingDirectory=/var/www/maestrack
+ExecStart=/var/www/maestrack/maestrack
+EnvironmentFile=/etc/maestrack/maestrack.env
+Restart=always
+RestartSec=10
+SyslogIdentifier=maestrack
+
+[Install]
+WantedBy=multi-user.target
