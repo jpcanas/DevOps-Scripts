@@ -1,4 +1,3 @@
-```bash
 #!/bin/bash
 
 set -e
@@ -80,4 +79,3 @@ echo ""
 echo "========================================"
 echo "Application server added successfully."
 echo "========================================"
-```

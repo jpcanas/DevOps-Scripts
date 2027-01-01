@@ -1,4 +1,3 @@
-```bash
 #!/usr/bin/env bash
 
 set -euo pipefail
@@ -127,4 +126,3 @@ fi
 # ------------------------------------------------------------
 
 success "PostgreSQL connection test completed successfully."
-```

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -e 
+set -e
 
 echo "Updating package information..."
 sudo apt update
@@ -23,9 +23,10 @@ echo "PostgreSQL configuration: $PG_CONFIG"
 
 echo "Configuring PostgreSQL network settings..."
 
-sudo sed -i "s/^listen_addresses.*/listen_addresses = '*'/" "$PG_CONFIG"
+# "#\?" also matches the line while it is commented out, which is the default
+sudo sed -i "s/^#\?listen_addresses.*/listen_addresses = '*'/" "$PG_CONFIG"
 
-sudo sed -i "s/^port.*/port = 5432/" "$PG_CONFIG"
+sudo sed -i "s/^#\?port = .*/port = 5432/" "$PG_CONFIG"
 
 echo "PostgreSQL network settings configured. Restarting PostgreSQL..."
 sudo systemctl restart postgresql

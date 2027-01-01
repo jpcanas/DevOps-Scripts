@@ -1,4 +1,3 @@
-```bash
 #!/usr/bin/env bash
 
 set -euo pipefail
@@ -33,7 +32,7 @@ set -euo pipefail
 #
 #   DB_HOST=10.0.2.10 \
 #   DB_PORT=5432 \
-#   DB_ADMIN_USER=postgres \
+#   DB_ADMIN_USER=dbprovisioner \
 #   DB_ADMIN_PASSWORD='admin-password' \
 #   DB_NAME=myappdb \
 #   DB_USER=myappuser \
@@ -196,6 +195,24 @@ else
 fi
 
 # ------------------------------------------------------------
+# Let the administrator act as the application user
+# ------------------------------------------------------------
+#
+# Since PostgreSQL 16, a user that is not a superuser (such as
+# dbprovisioner) needs this before it can give the database to
+# the application user.
+# ------------------------------------------------------------
+
+info "Allowing '$DB_ADMIN_USER' to act as '$DB_USER'..."
+
+PGPASSWORD="$DB_ADMIN_PASSWORD" psql \
+    --host="$DB_HOST" \
+    --port="$DB_PORT" \
+    --username="$DB_ADMIN_USER" \
+    --dbname="postgres" \
+    --command="GRANT \"$DB_USER\" TO \"$DB_ADMIN_USER\";"
+
+# ------------------------------------------------------------
 # Make application user the database owner
 # ------------------------------------------------------------
 
@@ -232,4 +249,3 @@ success "Schema permissions configured."
 success "Database and PostgreSQL user setup completed."
 success "Database: $DB_NAME"
 success "Owner:    $DB_USER"
-```
