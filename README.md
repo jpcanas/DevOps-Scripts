@@ -76,6 +76,20 @@ A new database starts with a default password, so do this **before** the site is
 bash appserver/setup-nginx.sh
 ```
 
+## When something is wrong
+
+Start on the app server. The script checks each stage in order and shows where to start. It changes nothing.
+
+```bash
+bash ~/devops-scripts/appserver/check-app-server.sh
+```
+
+If it cannot reach the database, run this on the database server:
+
+```bash
+bash ~/devops-scripts/postgres/check-db-server.sh APP_SERVER_PRIVATE_IP
+```
+
 ## Other tasks
 
 **New version of MaesTrack:** run step 4, then on the app server:
